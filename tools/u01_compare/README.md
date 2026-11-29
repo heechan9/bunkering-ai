@@ -23,9 +23,19 @@ ctest --test-dir build --output-on-failure
 ./build/u01_compare 20,40 19,41 --output result.json  # 파일로 (Windows PowerShell 5.1에서는 이쪽 권장)
 ```
 
-Windows에서는 "x64 Native Tools Command Prompt for VS 2022"에서 같은 명령을 쓰면 됩니다
-(실행 파일은 `build\u01_compare.exe`). PowerShell 5.1의 `>`는 출력을 다른 인코딩으로 바꾸므로
-JSON을 파일로 남길 때는 `--output`을 쓰세요.
+Windows의 "x64 Native Tools Command Prompt for VS 2022"에서 기본 생성기(Visual Studio)를 쓰면
+구성이 여러 개라 아래처럼 `Release`를 지정합니다.
+
+```bat
+cd tools\u01_compare
+cmake -S . -B build
+cmake --build build --config Release
+ctest --test-dir build -C Release --output-on-failure
+build\Release\u01_compare.exe 20,40 19,41 --output result.json
+```
+
+`-G Ninja`로 구성하면 실행 파일은 `build\u01_compare.exe`입니다. PowerShell 5.1의 `>`는 출력을
+다른 인코딩으로 바꾸므로 JSON을 파일로 남길 때는 `--output`을 쓰세요.
 
 ## 입력
 
