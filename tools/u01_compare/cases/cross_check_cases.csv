@@ -1,0 +1,14 @@
+id,a_t,b_t,status,b_arrival_t,c_arrival_t,purchase_spend_usd,comparable_cost_usd,first_violation_port,first_violation_kind,note
+U01-1,20,40,pass,10,10,28000,28000,,,U01 1안 기준
+U01-2,19,41,fail,9,10,27800,,B,reserve,U01 2안 B 9t 탈락 C 회복
+B-10.001,20.001,39.999,pass,10.001,10,28000.2,28000.2,,,B 도착 10.001t
+B-9.999,19.999,40.001,fail,9.999,10,27999.8,,B,reserve,B 도착 9.999t
+C-9.999,20,39.999,fail,10,9.999,27999.6,,C,reserve,C 도착 9.999t
+C-10.001,20,40.001,fail,10,10.001,28000.4,,C,terminal,C 도착 10.001t 최종 목표 불일치
+CAP-A-100,80,0,fail,70,30,48000,,C,terminal,A 출항 정확히 100t
+CAP-A-100.001,80.001,0,fail,70.001,30.001,48000.6,,A,capacity,A 출항 100.001t 용량 초과
+CAP-B-100,20,90,fail,10,60,48000,,C,terminal,B 출항 정확히 100t
+CAP-B-100.001,20,90.001,fail,10,60.001,48000.4,,B,capacity,B 출항 100.001t 용량 초과
+ALT-60-0,60,0,pass,50,10,36000,36000,,,A 집중 통과안
+ALT-30.5-29.5,30.5,29.5,pass,20.5,10,30100,30100,,,소수 통과안
+ZERO,0,0,fail,-10,-50,0,,B,reserve,무급유
