@@ -17,7 +17,7 @@ CMake 3.16+와 C++17 컴파일러가 필요합니다. 외부 라이브러리는 
 cd tools/u01_compare
 cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
 cmake --build build
-ctest --test-dir build --output-on-failure
+(cd build && ctest --output-on-failure)
 
 ./build/u01_compare 20,40 19,41                       # JSON을 stdout으로
 ./build/u01_compare 20,40 19,41 --output result.json  # 파일로 (Windows PowerShell 5.1에서는 이쪽 권장)
@@ -30,7 +30,9 @@ Windows의 "x64 Native Tools Command Prompt for VS 2022"에서 기본 생성기(
 cd tools\u01_compare
 cmake -S . -B build
 cmake --build build --config Release
-ctest --test-dir build -C Release --output-on-failure
+pushd build
+ctest -C Release --output-on-failure
+popd
 build\Release\u01_compare.exe 20,40 19,41 --output result.json
 ```
 
@@ -66,7 +68,7 @@ build\Release\u01_compare.exe 20,40 19,41 --output result.json
 - 위반 종류: `supply`(공급 한도 초과), `capacity`(출항 잔량이 탱크 용량 초과), `reserve`(급유 전 도착 잔량 < 10 t),
   `terminal`(C 최종 잔량 ≠ 10 t).
 
-종료 코드: `0` 두 안 모두 입력이 올바름(통과·탈락과 무관), `2` 잘못된 입력 포함, `64` 사용법 오류, `74` 출력 파일 쓰기 실패.
+종료 코드: `0` 두 안 모두 입력이 올바름(통과·탈락과 무관), `2` 잘못된 입력 포함, `64` 사용법 오류, `74` 출력(`--output` 파일 또는 stdout) 쓰기 실패.
 
 ## 예시
 
@@ -95,3 +97,5 @@ $200 차이는 탈락안의 산술 차이이며 절감액이 아닙니다.
 - `cli_*_matches_example`: CLI 출력이 `examples/`의 JSON과 바이트 단위로 같음.
 - `cli_invalid_input_run`, `cli_usage_error`: 잘못된 입력·사용법 오류에서 0이 아닌 종료 코드
   (정확한 코드 2/64는 CTest가 구분하지 않으며 수동으로 확인했습니다).
+- `cli_output_write_failure`: 쓸 수 없는 경로(`--output`)에서 종료 코드가 정확히 `74`인지 확인합니다.
+  표준 출력 쓰기 실패(`>&-` 등 닫힌 stdout)는 CTest에 넣지 않고 수동으로 확인했습니다.

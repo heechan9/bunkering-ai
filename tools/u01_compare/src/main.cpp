@@ -4,7 +4,8 @@
 //   u01_compare 20,40 19,41 --output result.json
 //
 // Exit codes: 0 both inputs valid (each plan may still pass or fail),
-//             2 at least one plan has invalid input, 64 usage error.
+//             2 at least one plan has invalid input, 64 usage error,
+//             74 output could not be written (file close or stdout write/flush failed).
 #include <cstdio>
 #include <fstream>
 #include <iostream>
@@ -56,6 +57,7 @@ int main(int argc, char** argv) {
     if (!output.empty()) {
         std::ofstream f(output, std::ios::binary);
         f << json;
+        f.close();  // flush errors (e.g. disk full) surface here, not in operator<<
         if (!f) {
             std::cerr << "error: cannot write " << output << "\n";
             return 74;
@@ -65,7 +67,11 @@ int main(int argc, char** argv) {
         SetConsoleOutputCP(CP_UTF8);
         _setmode(_fileno(stdout), _O_BINARY);  // keep "\n" so output bytes match on every OS
 #endif
-        std::fwrite(json.data(), 1, json.size(), stdout);
+        const std::size_t written = std::fwrite(json.data(), 1, json.size(), stdout);
+        if (written != json.size() || std::fflush(stdout) != 0) {
+            std::cerr << "error: cannot write JSON to stdout\n";
+            return 74;
+        }
     }
     return all_valid ? 0 : 2;
 }

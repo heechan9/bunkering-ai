@@ -39,3 +39,8 @@ endforeach()
 set_tests_properties(cli_invalid_input_run PROPERTIES WILL_FAIL TRUE)
 add_test(NAME cli_usage_error COMMAND u01_compare 20,40)
 set_tests_properties(cli_usage_error PROPERTIES WILL_FAIL TRUE)
+# Unwritable --output path must exit exactly 74 (not just non-zero).
+add_test(NAME cli_output_write_failure
+         COMMAND ${CMAKE_COMMAND} -DEXE=$<TARGET_FILE:u01_compare>
+                 -DOUT=${CMAKE_CURRENT_BINARY_DIR}/no_such_dir/result.json
+                 -P ${CMAKE_CURRENT_SOURCE_DIR}/tests/expect_output_failure.cmake)
