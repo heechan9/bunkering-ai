@@ -1,0 +1,71 @@
+name: U01 compare CTest
+
+on:
+  pull_request:
+    paths:
+      - 'tools/u01_compare/**'
+      - '.github/workflows/u01-compare-ctest.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: u01-compare-ctest-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  ctest:
+    name: CTest (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, ubuntu-latest]
+    defaults:
+      run:
+        working-directory: tools/u01_compare
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Configure
+        run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+
+      - name: Build
+        run: cmake --build build --config Release
+
+      # --no-tests=error: fail if no test was selected at all.
+      # The JUnit path is relative to the test directory, so it lands in build/.
+      - name: Run CTest
+        run: ctest --test-dir build -C Release --output-on-failure --no-tests=error --output-junit ctest-junit.xml
+
+      # Linux only: the closed-stdout broken-pipe test is registered only on UNIX
+      # when Python3 is found. Fail unless it is registered, ran, and passed.
+      - name: Verify broken-pipe test actually ran (Linux)
+        if: runner.os == 'Linux'
+        shell: bash
+        run: |
+          ctest --test-dir build -R '^cli_stdout_broken_pipe$' -N --no-tests=error
+          python3 - <<'PY'
+          import xml.etree.ElementTree as ET
+          root = ET.parse("build/ctest-junit.xml").getroot()
+          cases = [tc for tc in root.iter("testcase") if tc.get("name") == "cli_stdout_broken_pipe"]
+          if len(cases) != 1:
+              raise SystemExit(f"expected 1 testcase cli_stdout_broken_pipe, found {len(cases)}")
+          bad = [c.tag for c in cases[0] if c.tag in ("failure", "error", "skipped")]
+          if bad:
+              raise SystemExit(f"cli_stdout_broken_pipe was not a clean run: {bad}")
+          print("cli_stdout_broken_pipe ran and passed")
+          PY
+
+      - name: Upload CTest results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: u01-ctest-${{ runner.os }}
+          path: tools/u01_compare/build/ctest-junit.xml
+          if-no-files-found: warn
+          retention-days: 14
