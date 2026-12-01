@@ -6,6 +6,7 @@
 // Exit codes: 0 both inputs valid (each plan may still pass or fail),
 //             2 at least one plan has invalid input, 64 usage error,
 //             74 output could not be written (file close or stdout write/flush failed).
+#include <csignal>
 #include <cstdio>
 #include <fstream>
 #include <iostream>
@@ -66,6 +67,9 @@ int main(int argc, char** argv) {
 #ifdef _WIN32
         SetConsoleOutputCP(CP_UTF8);
         _setmode(_fileno(stdout), _O_BINARY);  // keep "\n" so output bytes match on every OS
+#elif defined(SIGPIPE)
+        // A closed pipe should reach the write/flush check, not terminate the CLI.
+        std::signal(SIGPIPE, SIG_IGN);
 #endif
         const std::size_t written = std::fwrite(json.data(), 1, json.size(), stdout);
         if (written != json.size() || std::fflush(stdout) != 0) {
