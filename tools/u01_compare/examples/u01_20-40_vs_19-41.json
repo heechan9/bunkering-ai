@@ -1,0 +1,47 @@
+{
+  "schema": "u01-plan-compare-v1",
+  "case_id": "U01",
+  "data_kind": "synthetic",
+  "units": {"mass": "t", "currency": "USD"},
+  "contract": {"route": ["A", "B", "C"], "purchase_ports": ["A", "B"], "initial_t": 20, "capacity_t": 100, "consumption_t": {"A-B": 30, "B-C": 40}, "price_usd_per_t": {"A": 600, "B": 400}, "supply_t": {"A": 100, "B": 100}, "min_arrival_before_bunkering_t": {"B": 10, "C": 10}, "terminal_t": 10, "input_precision_t": 0.001},
+  "status": "ok",
+  "plans": [
+    {
+      "label": "plan1",
+      "input": "20,40",
+      "status": "pass",
+      "valid_input": true,
+      "input_errors": [],
+      "purchase_t": {"A": 20, "B": 40},
+      "arrival_before_bunkering_t": {"B": 10, "C": 10},
+      "first_violation": null,
+      "violations": [],
+      "ledger": [
+        {"port": "A", "arrival_t": 20, "purchase_t": 20, "departure_t": 40, "consumption_t": 30, "next_port": "B", "next_arrival_t": 10, "cost_usd": 12000},
+        {"port": "B", "arrival_t": 10, "purchase_t": 40, "departure_t": 50, "consumption_t": 40, "next_port": "C", "next_arrival_t": 10, "cost_usd": 16000}
+      ],
+      "purchase_spend_usd": 28000,
+      "comparable_cost_usd": 28000
+    },
+    {
+      "label": "plan2",
+      "input": "19,41",
+      "status": "fail",
+      "valid_input": true,
+      "input_errors": [],
+      "purchase_t": {"A": 19, "B": 41},
+      "arrival_before_bunkering_t": {"B": 9, "C": 10},
+      "first_violation": {"port": "B", "kind": "reserve", "value_t": 9, "limit_t": 10, "message": "B항 급유 전 도착 잔량 9 t가 최소 10 t보다 1 t 부족합니다."},
+      "violations": [
+        {"port": "B", "kind": "reserve", "value_t": 9, "limit_t": 10, "message": "B항 급유 전 도착 잔량 9 t가 최소 10 t보다 1 t 부족합니다."}
+      ],
+      "ledger": [
+        {"port": "A", "arrival_t": 20, "purchase_t": 19, "departure_t": 39, "consumption_t": 30, "next_port": "B", "next_arrival_t": 9, "cost_usd": 11400},
+        {"port": "B", "arrival_t": 9, "purchase_t": 41, "departure_t": 50, "consumption_t": 40, "next_port": "C", "next_arrival_t": 10, "cost_usd": 16400}
+      ],
+      "purchase_spend_usd": 27800,
+      "comparable_cost_usd": null
+    }
+  ],
+  "comparison": {"comparable_plans": ["plan1"], "lowest_comparable_cost_plan": "plan1", "lowest_comparable_cost_tie": false}
+}
