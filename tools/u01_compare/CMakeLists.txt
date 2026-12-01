@@ -44,3 +44,13 @@ add_test(NAME cli_output_write_failure
          COMMAND ${CMAKE_COMMAND} -DEXE=$<TARGET_FILE:u01_compare>
                  -DOUT=${CMAKE_CURRENT_BINARY_DIR}/no_such_dir/result.json
                  -P ${CMAKE_CURRENT_SOURCE_DIR}/tests/expect_output_failure.cmake)
+
+# Run the POSIX broken-pipe regression when Python is available for testing.
+if(UNIX)
+  find_package(Python3 QUIET COMPONENTS Interpreter)
+  if(Python3_Interpreter_FOUND)
+    add_test(NAME cli_stdout_broken_pipe
+      COMMAND "${Python3_EXECUTABLE}"
+        "${CMAKE_CURRENT_SOURCE_DIR}/tests/expect_broken_pipe.py" $<TARGET_FILE:u01_compare>)
+  endif()
+endif()
